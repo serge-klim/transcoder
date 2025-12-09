@@ -6,6 +6,7 @@
 #include <boost/mp11/algorithm.hpp>
 #include <boost/mp11/utility.hpp>
 #include <boost/test/unit_test.hpp>
+#include <string>
 #include <tuple>
 #include <array>
 #include <type_traits>
@@ -16,6 +17,19 @@ struct not_encodable_type {};
 struct dynamic_size_encodable {};
 struct explicit_dynamic_size_encodable {};
 struct explicit_member_dynamic_size_encodable {};
+
+struct decodable_not_encodable_type {
+   std::string data;
+};
+
+BOOST_DESCRIBE_STRUCT(decodable_not_encodable_type, (), (data))
+
+template <typename Options>
+struct tc::member_decoder<&decodable_not_encodable_type::data, Options, std::true_type> {
+   std::string operator()(byte_t const*& begin, [[maybe_unused]] byte_t const* end) {
+      return {"ok"};
+   }
+};
 
 struct dummy_compound_not_encodable {
    dynamic_size_encodable dynamic_size_encodable0;
@@ -121,22 +135,25 @@ BOOST_AUTO_TEST_CASE(has_encoder_static_test) {
 
    static_assert(!tc::utils::has_encoder<not_encodable_type, dummy_options>::value, "tc::utils::has_encoder seems broken");
    static_assert(tc::utils::has_encoder<dynamic_size_encodable, dummy_options>::value, "tc::utils::has_encoder seems broken");
-   static_assert(tc::utils::has_encoder<char, dummy_options>::value, "char encoder seems broken");
-   static_assert(tc::utils::has_encoder<int, dummy_options>::value, "int encoder seems broken");
-   static_assert(tc::utils::has_encoder<std::uint64_t, dummy_options>::value, "std::uint64_t encoder seems broken");
-   static_assert(tc::utils::has_encoder<std::array<std::uint64_t, 5>, dummy_options>::value, "std::array<std::uint64_t, 5> encoder seems broken");
-   static_assert(!tc::utils::has_encoder<dummy::var_size, dummy_options>::value, "tc::utils::encoder seems broken");
+   static_assert(tc::utils::has_encoder<char, dummy_options>::value, "char tc::utils::has_encoder seems broken");
+   static_assert(tc::utils::has_encoder<int, dummy_options>::value, "int tc::utils::has_encoder seems broken");
+   static_assert(tc::utils::has_encoder<std::uint64_t, dummy_options>::value, "std::uint64_t tc::utils::has_encoder seems broken");
+   static_assert(tc::utils::has_encoder<std::array<std::uint64_t, 5>, dummy_options>::value, "std::array<std::uint64_t, 5> tc::utils::has_encoder seems broken");
+   static_assert(!tc::utils::has_encoder<dummy::var_size, dummy_options>::value, "tc::utils::has_encoder seems broken");
+   static_assert(!tc::utils::has_encoder<decodable_not_encodable_type, dummy_options>::value,"tc::utils::has_encoder seems broken");
+  
    BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(has_decoder_static_test) {
 
-   static_assert(!tc::utils::has_decoder<not_encodable_type, dummy_options>::value, "tc::utils::has_encoder seems broken");
-   static_assert(!tc::utils::has_decoder<dynamic_size_encodable, dummy_options>::value, "tc::utils::has_encoder seems broken");
-   static_assert(tc::utils::has_decoder<char, dummy_options>::value, "char encoder seems broken");
-   static_assert(tc::utils::has_decoder<int, dummy_options>::value, "int encoder seems broken");
-   static_assert(tc::utils::has_decoder<std::uint64_t, dummy_options>::value, "std::uint64_t encoder seems broken");
-   static_assert(tc::utils::has_decoder<std::array<std::uint64_t, 5>, dummy_options>::value, "std::array<std::uint64_t, 5> encoder seems broken");
+   static_assert(!tc::utils::has_decoder<not_encodable_type, dummy_options>::value, "tc::utils::has_decoder seems broken");
+   static_assert(!tc::utils::has_decoder<dynamic_size_encodable, dummy_options>::value, "tc::utils::has_decoder seems broken");
+   static_assert(tc::utils::has_decoder<char, dummy_options>::value, "char tc::utils::has_decoder seems broken");
+   static_assert(tc::utils::has_decoder<int, dummy_options>::value, "int tc::utils::has_decoder seems broken");
+   static_assert(tc::utils::has_decoder<std::uint64_t, dummy_options>::value, "std::uint64_t tc::utils::has_decoder seems broken");
+   static_assert(tc::utils::has_decoder<std::array<std::uint64_t, 5>, dummy_options>::value, "std::array<std::uint64_t, 5> tc::utils::has_decoder seems broken");
+   static_assert(tc::utils::has_decoder<decodable_not_encodable_type, dummy_options>::value, "ecodable_not_encodable_type tc::utils::has_decoder seems broken");
 
    BOOST_CHECK(true);
 }

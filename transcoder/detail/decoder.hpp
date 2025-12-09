@@ -86,9 +86,9 @@ struct decoder<std::tuple<T...>, Options, typename std::conjunction<utils::trivi
 
  private:
    template <typename... U>
-   auto members_sizeof(int, encoded_sizeof<U, Options>... args) -> decltype((args() + ...));
+   static auto members_sizeof(int, encoded_sizeof<U, Options>... args) -> decltype((args() + ...));
    template <typename... U>
-   void members_sizeof(double, encoded_sizeof<U, Options>...);
+   static void members_sizeof(double, encoded_sizeof<U, Options>...);
 
    template <typename U, typename Sizeof>
    auto decode_element(byte_t const* begin) const {
@@ -119,10 +119,10 @@ struct decoder<std::tuple<T...>, Options, typename std::conjunction<utils::trivi
 };
 
 template <typename T, typename Options>
-struct decoder<T, Options, typename std::conjunction<boost::describe::has_describe_members<T>, std::negation<std::is_same<typename describe::encoded_structure_sizeof<T, Options>::type, tc::not_encodable>>>::type> {
+   struct decoder<T, Options, typename std::conjunction<boost::describe::has_describe_members<T>, describe::has_decoder<T,Options>>::type > {   
    using encoded_size = typename encoded_sizeof<T, Options>::type;
-   T operator()(byte_t const*& begin, byte_t const* end) noexcept {
-      if constexpr (!std::is_same_v<encoded_size, dynamic_size> && !std::is_same_v<encoded_size, not_encodable>) {
+   T operator()(byte_t const*& begin, byte_t const* end) noexcept(utils::fixed_size<encoded_size>::value) {
+      if constexpr (utils::fixed_size<encoded_size>::value) {
          using sizeofs = describe::encoded_members_sizeof<T, Options>;
          using offsets = detail::elements_offsets<describe::encoded_members_offsets<T, Options>>;
          return decode(boost::describe::describe_members<T, boost::describe::mod_public>{}, offsets{}, sizeofs{}, begin, end);
