@@ -4,6 +4,7 @@ add_executable (transcoder_test
 		traits_test.cpp
 		transcoder_test.cpp
         sbe_test.cpp
+		sbe_data_test.cpp
         cme_eg.hpp
         eobi_eg.hpp
         eobi_test.cpp
