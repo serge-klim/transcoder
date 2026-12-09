@@ -115,6 +115,9 @@ struct encoded_sizeof_adapter {
 template <typename T, typename Options>
 using encoded_sizeof_adapter = decltype(detail::encoded_sizeof_adapter<Options>::template check<T>(0));
 
-}
+template <typename T>
+using fixed_size = std::negation<std::disjunction<std::is_same<T, dynamic_size>,std::is_same<T, not_encodable>>>;
+
+} // namespace utils
 
 }} // namespace tc::v1::utils

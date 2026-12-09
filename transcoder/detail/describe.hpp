@@ -47,6 +47,11 @@ struct encoded_member_sizeof_adapter {
 
 namespace describe {
 
+template<typename D, typename Options>
+using can_decode_member = std::disjunction<
+    utils::can_decode<member_decoder<D::pointer, Options>, typename detail::member_type<D::pointer>::type>,
+    utils::can_decode<decoder<typename detail::member_type<D::pointer>::type, Options>, typename detail::member_type<D::pointer>::type>>;
+
 template <auto M, typename Options>
 using encoded_member_sizeof_adapter = decltype(detail::encoded_member_sizeof_adapter<Options>::template check<M>(0));
 
@@ -125,6 +130,11 @@ struct encoded_member_offset_impl<P, Options> {
 
 template <auto P, typename Options>
 using encoded_member_offset = typename detail::encoded_member_offset_impl<P, Options>::type;
+
+
+template <typename T, typename Options>
+using has_decoder = std::is_same<boost::mp11::mp_count_if_q<public_members<T>, boost::mp11::mp_bind_back<can_decode_member,Options>>,
+                                  boost::mp11::mp_size<public_members<T>>>;
 
 } // namespace describe
 }} // namespace tc::v1

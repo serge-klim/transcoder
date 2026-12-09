@@ -39,7 +39,7 @@ target_include_directories(transcoder INTERFACE
 		$<INSTALL_INTERFACE:include>
 		)
 
-target_link_libraries(transcoder INTERFACE Boost::boost)
+target_link_libraries(transcoder INTERFACE Boost::boost Boost::disable_autolinking)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)

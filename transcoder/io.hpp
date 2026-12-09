@@ -1,9 +1,11 @@
 #pragma once
 #include "flyweight.hpp"
 #include "type_name.hpp"
+#include "basic_types.hpp"
 #include "detail/sint.hpp"
 #include <boost/mp11/algorithm.hpp>
 #include <boost/describe.hpp>
+#include <optional>
 #include <array>
 #include <ranges>
 #include <iostream>
@@ -17,6 +19,14 @@ struct formatter {
         out << val;
         return out;
     }
+};
+
+template <typename T>
+struct formatter<T, typename std::is_enum<T>::type> {
+   std::ostream& operator()(std::ostream& out, T const& val) const {
+      out << static_cast<std::underlying_type_t<T>>(val);
+      return out;
+   }
 };
 
 template<typename T, std::size_t N>
@@ -33,6 +43,24 @@ struct formatter<std::array<char, N>, std::true_type> {
         std::ranges::copy(val, std::ostream_iterator<char>{ out });
         return out;
     }
+};
+
+template <typename T>
+struct formatter<std::optional<T>, std::true_type> {
+   std::ostream& operator()(std::ostream& out, std::optional<T> const& val) const {
+      if (!val) {
+         out << "<null>";
+         return out;
+      }
+      return formatter<T>{}(out, *val);
+   }
+};
+
+template <std::size_t N>
+struct formatter<tc::padding<N>, std::true_type> {
+   std::ostream& operator()(std::ostream& out, tc::padding<N> const& /*val*/) const noexcept {
+      return out;
+   }
 };
 
 template<typename T>
