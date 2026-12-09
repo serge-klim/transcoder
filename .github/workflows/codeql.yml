@@ -31,7 +31,7 @@ jobs:
           - build-mode: manual
             c_compiler: gcc
             cpp_compiler: g++ 
-            vcpkgCommitId: '80d54ff62d528339c626a6fbc3489a7f25956ade'
+            vcpkgCommitId: '3687370b4936bd56df2dcb81a710b888ba507c6c'
             vcpkg_triplet: 'x64-linux'
     steps:
     - name: Checkout
